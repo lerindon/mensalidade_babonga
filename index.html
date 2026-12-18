@@ -6,6 +6,8 @@
   <meta name="theme-color" content="#25A89A" />
   <title>AUXÍLIO BABITONGA</title>
   <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="babitonga.png" />
+  <link rel="apple-touch-icon" href="babitonga.png" />
   <style>
     :root {
       --sky-blue: #9DD2F1;
@@ -62,7 +64,6 @@
       opacity: 0.92;
     }
 
-    /* Abas de Navegação */
     .tabs {
       display: flex;
       background-color: var(--teal-mid);
@@ -80,7 +81,6 @@
       cursor: pointer;
       background-color: rgba(255, 255, 255, 0.25);
       color: var(--white);
-      transition: all 0.2s;
     }
 
     .tab-btn.active {
@@ -116,7 +116,6 @@
       margin-bottom: 10px;
     }
 
-    /* Caixa Pix */
     .pix-box {
       background-color: #f0f9ff;
       border: 2px dashed var(--teal-mid);
@@ -130,7 +129,7 @@
 
     .pix-key-text {
       font-family: monospace;
-      font-size: 0.95rem;
+      font-size: 0.98rem;
       font-weight: 700;
       color: var(--dark-text);
       word-break: break-all;
@@ -144,41 +143,24 @@
       font-weight: 800;
       font-size: 0.95rem;
       cursor: pointer;
-      transition: transform 0.1s ease;
     }
 
-    .btn:active {
-      transform: scale(0.98);
-    }
+    .btn:active { transform: scale(0.98); }
+    .btn-gold { background-color: var(--sun-gold); color: var(--white); }
+    .btn-emerald { background-color: var(--emerald); color: var(--white); }
+    .btn-teal { background-color: var(--teal-deep); color: var(--white); }
 
-    .btn-gold {
-      background-color: var(--sun-gold);
-      color: var(--white);
-    }
-
-    .btn-emerald {
-      background-color: var(--emerald);
-      color: var(--white);
-    }
-
-    .btn-teal {
-      background-color: var(--teal-deep);
-      color: var(--white);
-    }
-
-    .form-group {
-      margin-bottom: 12px;
-    }
-
+    .form-group { margin-bottom: 12px; }
     .form-group label {
       display: block;
       font-size: 0.85rem;
       font-weight: 700;
-      margin-bottom: 4px;
+      margin-bottom: 6px;
       color: var(--dark-text);
     }
 
-    .form-group input, .form-group select {
+    .form-group input[type="text"],
+    .form-group input[type="password"] {
       width: 100%;
       padding: 11px;
       border: 2px solid var(--sky-blue);
@@ -188,21 +170,52 @@
       background-color: var(--white);
     }
 
+    /* Grade de seleção de múltiplos meses */
+    .months-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .month-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background-color: #f0f9ff;
+      border: 2px solid var(--sky-blue);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .month-chip input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--emerald);
+    }
+
+    .month-chip.selected {
+      background-color: #e6f7f1;
+      border-color: var(--emerald);
+      color: var(--emerald);
+    }
+
     .file-btn {
       display: block;
       text-align: center;
       background-color: var(--teal-mid);
       color: var(--white);
-      padding: 11px;
+      padding: 12px;
       border-radius: 8px;
       font-weight: 700;
       cursor: pointer;
-      font-size: 0.9rem;
+      font-size: 0.95rem;
     }
 
-    .file-btn input {
-      display: none;
-    }
+    .file-btn input { display: none; }
 
     .preview-img {
       max-width: 100%;
@@ -213,7 +226,6 @@
       display: none;
     }
 
-    /* Alertas e Status */
     .due-banner {
       background-color: var(--sun-gold);
       color: var(--white);
@@ -236,14 +248,13 @@
     .member-header {
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
     }
 
-    .member-name {
-      font-weight: 800;
-      font-size: 0.98rem;
-    }
+    .member-name { font-weight: 800; font-size: 0.95rem; }
+    .member-months { font-size: 0.78rem; color: #475569; margin-top: 2px; }
 
     .badge {
       font-size: 0.72rem;
@@ -251,6 +262,7 @@
       padding: 3px 8px;
       border-radius: 20px;
       color: var(--white);
+      white-space: nowrap;
     }
 
     .badge.pago { background-color: var(--emerald); }
@@ -266,7 +278,7 @@
 
     .small-btn {
       flex: 1;
-      min-width: 85px;
+      min-width: 75px;
       padding: 7px 8px;
       border: none;
       border-radius: 6px;
@@ -294,6 +306,8 @@
       font-weight: 700;
       display: none;
       z-index: 999;
+      text-align: center;
+      max-width: 90%;
       box-shadow: 0 4px 12px rgba(0,0,0,0.25);
     }
 
@@ -331,9 +345,8 @@
   </nav>
 
   <main>
-    <!-- ABA DO MEMBRO -->
     <section id="member-view">
-      <div class="due-banner" id="due-banner">
+      <div class="due-banner">
         Vencimento todo dia 5 (ou sexta-feira anterior)
       </div>
 
@@ -355,26 +368,27 @@
             <label>Seu nome</label>
             <input type="text" id="member-name" placeholder="Digite seu nome completo" required />
           </div>
+
           <div class="form-group">
-            <label>Mês de referência</label>
-            <select id="member-month"></select>
+            <label>Meses de referência (pode marcar vários)</label>
+            <div class="months-grid" id="months-grid"></div>
           </div>
+
           <div class="form-group">
-            <label>Foto do comprovante</label>
+            <label>Comprovante</label>
             <label class="file-btn">
-              Selecionar / Tirar foto do comprovante
+              Anexar Comprovante
               <input type="file" accept="image/*" required onchange="previewReceipt(event)" />
             </label>
             <img id="receipt-preview" class="preview-img" alt="Prévia do comprovante" />
           </div>
-          <button type="submit" class="btn btn-emerald" id="submit-btn">Enviar para o Drive</button>
+
+          <button type="submit" class="btn btn-emerald" id="submit-btn">Enviar pro ADM maravilhoso</button>
         </form>
       </div>
     </section>
 
-    <!-- ABA DO RESPONSÁVEL -->
     <section id="admin-view">
-      <!-- Bloqueio por senha -->
       <div class="card gold-top" id="admin-login">
         <h2>Acesso do Responsável</h2>
         <div class="form-group">
@@ -384,7 +398,6 @@
         <button class="btn btn-emerald" onclick="loginAdmin()">Entrar</button>
       </div>
 
-      <!-- Painel liberado -->
       <div id="admin-panel">
         <div class="card">
           <h2>Comprovantes e Status</h2>
@@ -405,7 +418,6 @@
   </div>
 
   <script>
-    // Cole aqui a URL do Google Apps Script na Etapa 2 para salvar direto na pasta do Drive
     const DRIVE_SCRIPT_URL = "";
     const ADMIN_PASSWORD = "1234";
     let receiptBase64 = "";
@@ -414,21 +426,25 @@
       const t = document.getElementById("toast");
       t.textContent = msg;
       t.style.display = "block";
-      setTimeout(() => { t.style.display = "none"; }, 2800);
+      setTimeout(() => { t.style.display = "none"; }, 3500);
     }
 
     function populateMonths() {
-      const select = document.getElementById("member-month");
+      const grid = document.getElementById("months-grid");
       const now = new Date();
-      for (let i = -1; i <= 3; i++) {
+      for (let i = -1; i <= 4; i++) {
         const d = new Date(now.getFullYear(), now.getMonth() + i, 1);
-        const label = d.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+        const labelRaw = d.toLocaleDateString("pt-BR", { month: "short", year: "numeric" });
+        const label = labelRaw.charAt(0).toUpperCase() + labelRaw.slice(1).replace(".", "");
         const val = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-        const opt = document.createElement("option");
-        opt.value = val;
-        opt.textContent = label.charAt(0).toUpperCase() + label.slice(1);
-        if (i === 0) opt.selected = true;
-        select.appendChild(opt);
+
+        const chip = document.createElement("label");
+        chip.className = "month-chip" + (i === 0 ? " selected" : "");
+        chip.innerHTML = `<input type="checkbox" value="${val}" data-label="${label}" ${i === 0 ? "checked" : ""} /> <span>${label}</span>`;
+        chip.querySelector("input").addEventListener("change", (ev) => {
+          chip.classList.toggle("selected", ev.target.checked);
+        });
+        grid.appendChild(chip);
       }
     }
 
@@ -452,14 +468,22 @@
 
     function requestNotificationPermission() {
       if (!("Notification" in window)) {
-        showToast("Este navegador não suporta notificações.");
+        showToast("Abra no Google Chrome para ativar notificações.");
+        return;
+      }
+      if (Notification.permission === "granted") {
+        showToast("As notificações já estão ativadas!");
+        return;
+      }
+      if (Notification.permission === "denied") {
+        showToast("Bloqueado no Chrome: toque no cadeado ao lado do link → Permissões → Notificações → Permitir.");
         return;
       }
       Notification.requestPermission().then(perm => {
         if (perm === "granted") {
-          showToast("Notificações ativadas!");
+          showToast("Notificações ativadas com sucesso!");
         } else {
-          showToast("Permissão de notificação negada.");
+          showToast("Permissão negada. Libere no ícone de cadeado do Chrome.");
         }
       });
     }
@@ -489,11 +513,18 @@
     async function submitReceipt(e) {
       e.preventDefault();
       const name = document.getElementById("member-name").value.trim();
-      const month = document.getElementById("member-month").value;
+      const checked = Array.from(document.querySelectorAll("#months-grid input:checked"));
       if (!name || !receiptBase64) {
         showToast("Preencha o nome e anexe o comprovante.");
         return;
       }
+      if (checked.length === 0) {
+        showToast("Selecione pelo menos um mês.");
+        return;
+      }
+
+      const monthsVal = checked.map(c => c.value);
+      const monthsLabel = checked.map(c => c.dataset.label).join(", ");
 
       const btn = document.getElementById("submit-btn");
       btn.disabled = true;
@@ -502,7 +533,8 @@
       const record = {
         id: Date.now(),
         name,
-        month,
+        months: monthsVal,
+        monthsLabel,
         status: "analise",
         image: receiptBase64
       };
@@ -511,7 +543,6 @@
       records.unshift(record);
       saveRecords(records);
 
-      // Se a URL do Google Apps Script já estiver configurada, envia para a pasta do Drive
       if (DRIVE_SCRIPT_URL) {
         try {
           await fetch(DRIVE_SCRIPT_URL, {
@@ -519,7 +550,7 @@
             mode: "no-cors",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              fileName: `${month}_${name.replace(/\s+/g, "_")}.jpg`,
+              fileName: `${monthsVal.join("_")}_${name.replace(/\s+/g, "_")}.jpg`,
               imageBase64: receiptBase64
             })
           });
@@ -529,11 +560,11 @@
       }
 
       btn.disabled = false;
-      btn.textContent = "Enviar para o Drive";
+      btn.textContent = "Enviar pro ADM maravilhoso";
       document.getElementById("member-name").value = "";
       document.getElementById("receipt-preview").style.display = "none";
       receiptBase64 = "";
-      showToast("Comprovante enviado com sucesso!");
+      showToast("Comprovante enviado pro ADM maravilhoso!");
     }
 
     function loginAdmin() {
@@ -557,10 +588,14 @@
 
       container.innerHTML = records.map((r, i) => {
         const badgeLabel = r.status === "pago" ? "PAGO" : r.status === "atrasado" ? "ATRASADO" : "EM ANÁLISE";
+        const monthsText = r.monthsLabel || r.month || "";
         return `
           <div class="member-item">
             <div class="member-header">
-              <span class="member-name">${r.name} • ${r.month}</span>
+              <div>
+                <div class="member-name">${r.name}</div>
+                <div class="member-months">Meses: ${monthsText}</div>
+              </div>
               <span class="badge ${r.status}">${badgeLabel}</span>
             </div>
             <div class="member-actions">
@@ -602,7 +637,7 @@
     }
 
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("sw.js").catch(() => {});
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
     }
 
     populateMonths();
