@@ -392,10 +392,10 @@
       <div class="card gold-top" id="admin-login">
         <h2>Acesso do Responsável</h2>
         <div class="form-group">
-          <label>Senha (padrão inicial: 1234)</label>
+          <label>Senha</label>
           <input type="password" id="admin-pass" placeholder="Digite a senha" />
         </div>
-        <button class="btn btn-emerald" onclick="loginAdmin()">Entrar</button>
+        <button class="btn btn-emerald" onclick="resenha()">Entrar</button>
       </div>
 
       <div id="admin-panel">
@@ -419,7 +419,7 @@
 
   <script>
     const DRIVE_SCRIPT_URL = "";
-    const ADMIN_PASSWORD = "1234";
+    const TEMPORARY = "raluquinha";
     let receiptBase64 = "";
 
     function showToast(msg) {
@@ -567,14 +567,14 @@
       showToast("Comprovante enviado pro ADM maravilhoso!");
     }
 
-    function loginAdmin() {
+    function resenha() {
       const pass = document.getElementById("admin-pass").value;
-      if (pass === ADMIN_PASSWORD) {
+      if (pass === TEMPORARY) {
         document.getElementById("admin-login").style.display = "none";
         document.getElementById("admin-panel").style.display = "block";
         renderAdminList();
       } else {
-        showToast("Senha incorreta!");
+        showToast("Burro");
       }
     }
 
