@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#25A89A" />
+  <title>AUXÍLIO BABITONGA</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --sky-blue: #9DD2F1;
+      --sun-gold: #F2A900;
+      --teal-mid: #4EB2C2;
+      --teal-deep: #25A89A;
+      --emerald: #009C5F;
+      --white: #FFFFFF;
+      --dark-text: #0f2a30;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--sky-blue);
+      color: var(--dark-text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--teal-deep), var(--emerald));
+      color: var(--white);
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    header img {
+      width: 44px;
+      height: 44px;
+      background-color: var(--white);
+      border-radius: 10px;
+      padding: 3px;
+      object-fit: contain;
+    }
+
+    header h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    header p {
+      font-size: 0.78rem;
+      opacity: 0.92;
+    }
+
+    /* Abas de Navegação */
+    .tabs {
+      display: flex;
+      background-color: var(--teal-mid);
+      padding: 6px;
+      gap: 6px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      background-color: rgba(255, 255, 255, 0.25);
+      color: var(--white);
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background-color: var(--white);
+      color: var(--emerald);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    main {
+      flex: 1;
+      padding: 18px 16px 36px;
+      max-width: 520px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .card {
+      background-color: var(--white);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      border-top: 4px solid var(--teal-deep);
+    }
+
+    .card.gold-top {
+      border-top-color: var(--sun-gold);
+    }
+
+    .card h2 {
+      font-size: 1.05rem;
+      color: var(--emerald);
+      margin-bottom: 10px;
+    }
+
+    /* Caixa Pix */
+    .pix-box {
+      background-color: #f0f9ff;
+      border: 2px dashed var(--teal-mid);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .pix-key-text {
+      font-family: monospace;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--dark-text);
+      word-break: break-all;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-gold {
+      background-color: var(--sun-gold);
+      color: var(--white);
+    }
+
+    .btn-emerald {
+      background-color: var(--emerald);
+      color: var(--white);
+    }
+
+    .btn-teal {
+      background-color: var(--teal-deep);
+      color: var(--white);
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--dark-text);
+    }
+
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 11px;
+      border: 2px solid var(--sky-blue);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      color: var(--dark-text);
+      background-color: var(--white);
+    }
+
+    .file-btn {
+      display: block;
+      text-align: center;
+      background-color: var(--teal-mid);
+      color: var(--white);
+      padding: 11px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    .file-btn input {
+      display: none;
+    }
+
+    .preview-img {
+      max-width: 100%;
+      max-height: 180px;
+      border-radius: 8px;
+      margin-top: 8px;
+      border: 2px solid var(--sky-blue);
+      display: none;
+    }
+
+    /* Alertas e Status */
+    .due-banner {
+      background-color: var(--sun-gold);
+      color: var(--white);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    .member-item {
+      background-color: #f8fafc;
+      border: 1px solid var(--sky-blue);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .member-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .member-name {
+      font-weight: 800;
+      font-size: 0.98rem;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 20px;
+      color: var(--white);
+    }
+
+    .badge.pago { background-color: var(--emerald); }
+    .badge.analise { background-color: var(--teal-mid); }
+    .badge.atrasado { background-color: #e11d48; }
+
+    .member-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .small-btn {
+      flex: 1;
+      min-width: 85px;
+      padding: 7px 8px;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--white);
+      cursor: pointer;
+    }
+
+    .small-btn.pay { background-color: var(--emerald); }
+    .small-btn.late { background-color: var(--sun-gold); }
+    .small-btn.alert { background-color: #e11d48; }
+    .small-btn.view { background-color: var(--teal-deep); }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: var(--dark-text);
+      color: var(--white);
+      padding: 10px 18px;
+      border-radius: 24px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      display: none;
+      z-index: 999;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.85);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      padding: 20px;
+      z-index: 1000;
+    }
+
+    .modal.open { display: flex; }
+    .modal img { max-width: 100%; max-height: 75vh; border-radius: 10px; }
+    .modal button { margin-top: 14px; width: auto; padding: 10px 24px; }
+
+    #admin-view, #admin-panel { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="babitonga.png" alt="Logo Babitonga" />
+    <div>
+      <h1>AUXÍLIO BABITONGA</h1>
+      <p>Controle de Mensalidades</p>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" id="tab-member" onclick="switchTab('member')">Membro (Pagar)</button>
+    <button class="tab-btn" id="tab-admin" onclick="switchTab('admin')">Responsável</button>
+  </nav>
+
+  <main>
+    <!-- ABA DO MEMBRO -->
+    <section id="member-view">
+      <div class="due-banner" id="due-banner">
+        Vencimento todo dia 5 (ou sexta-feira anterior)
+      </div>
+
+      <div class="card gold-top">
+        <h2>1. Chave Pix</h2>
+        <div class="pix-box">
+          <span class="pix-key-text" id="pix-key">sua-chave-pix@exemplo.com</span>
+          <button class="btn btn-gold" onclick="copyPix()">Copiar Chave Pix</button>
+        </div>
+        <button class="btn btn-teal" onclick="requestNotificationPermission()" style="font-size:0.85rem; padding:9px;">
+          Ativar lembretes no celular
+        </button>
+      </div>
+
+      <div class="card">
+        <h2>2. Enviar Comprovante</h2>
+        <form onsubmit="submitReceipt(event)">
+          <div class="form-group">
+            <label>Seu nome</label>
+            <input type="text" id="member-name" placeholder="Digite seu nome completo" required />
+          </div>
+          <div class="form-group">
+            <label>Mês de referência</label>
+            <select id="member-month"></select>
+          </div>
+          <div class="form-group">
+            <label>Foto do comprovante</label>
+            <label class="file-btn">
+              Selecionar / Tirar foto do comprovante
+              <input type="file" accept="image/*" required onchange="previewReceipt(event)" />
+            </label>
+            <img id="receipt-preview" class="preview-img" alt="Prévia do comprovante" />
+          </div>
+          <button type="submit" class="btn btn-emerald" id="submit-btn">Enviar para o Drive</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ABA DO RESPONSÁVEL -->
+    <section id="admin-view">
+      <!-- Bloqueio por senha -->
+      <div class="card gold-top" id="admin-login">
+        <h2>Acesso do Responsável</h2>
+        <div class="form-group">
+          <label>Senha (padrão inicial: 1234)</label>
+          <input type="password" id="admin-pass" placeholder="Digite a senha" />
+        </div>
+        <button class="btn btn-emerald" onclick="loginAdmin()">Entrar</button>
+      </div>
+
+      <!-- Painel liberado -->
+      <div id="admin-panel">
+        <div class="card">
+          <h2>Comprovantes e Status</h2>
+          <p style="font-size:0.82rem; color:#475569; margin-bottom:12px;">
+            Aprove pagamentos, marque atrasos ou dispare o alerta no celular do membro.
+          </p>
+          <div id="admin-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="modal" id="img-modal" onclick="closeModal()">
+    <img id="modal-img" src="" alt="Comprovante" onclick="event.stopPropagation()" />
+    <button class="btn btn-gold" onclick="closeModal()">Fechar</button>
+  </div>
+
+  <script>
+    // Cole aqui a URL do Google Apps Script na Etapa 2 para salvar direto na pasta do Drive
+    const DRIVE_SCRIPT_URL = "";
+    const ADMIN_PASSWORD = "1234";
+    let receiptBase64 = "";
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      setTimeout(() => { t.style.display = "none"; }, 2800);
+    }
+
+    function populateMonths() {
+      const select = document.getElementById("member-month");
+      const now = new Date();
+      for (let i = -1; i <= 3; i++) {
+        const d = new Date(now.getFullYear(), now.getMonth() + i, 1);
+        const label = d.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+        const val = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+        const opt = document.createElement("option");
+        opt.value = val;
+        opt.textContent = label.charAt(0).toUpperCase() + label.slice(1);
+        if (i === 0) opt.selected = true;
+        select.appendChild(opt);
+      }
+    }
+
+    function switchTab(tab) {
+      const isMember = tab === "member";
+      document.getElementById("member-view").style.display = isMember ? "block" : "none";
+      document.getElementById("admin-view").style.display = isMember ? "none" : "block";
+      document.getElementById("tab-member").classList.toggle("active", isMember);
+      document.getElementById("tab-admin").classList.toggle("active", !isMember);
+      if (!isMember) renderAdminList();
+    }
+
+    function copyPix() {
+      const key = document.getElementById("pix-key").textContent.trim();
+      navigator.clipboard.writeText(key).then(() => {
+        showToast("Chave Pix copiada!");
+      }).catch(() => {
+        showToast("Copie manualmente: " + key);
+      });
+    }
+
+    function requestNotificationPermission() {
+      if (!("Notification" in window)) {
+        showToast("Este navegador não suporta notificações.");
+        return;
+      }
+      Notification.requestPermission().then(perm => {
+        if (perm === "granted") {
+          showToast("Notificações ativadas!");
+        } else {
+          showToast("Permissão de notificação negada.");
+        }
+      });
+    }
+
+    function previewReceipt(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        receiptBase64 = e.target.result;
+        const img = document.getElementById("receipt-preview");
+        img.src = receiptBase64;
+        img.style.display = "block";
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function getRecords() {
+      const saved = localStorage.getItem("auxilio_babitonga_records");
+      return saved ? JSON.parse(saved) : [];
+    }
+
+    function saveRecords(list) {
+      localStorage.setItem("auxilio_babitonga_records", JSON.stringify(list));
+    }
+
+    async function submitReceipt(e) {
+      e.preventDefault();
+      const name = document.getElementById("member-name").value.trim();
+      const month = document.getElementById("member-month").value;
+      if (!name || !receiptBase64) {
+        showToast("Preencha o nome e anexe o comprovante.");
+        return;
+      }
+
+      const btn = document.getElementById("submit-btn");
+      btn.disabled = true;
+      btn.textContent = "Enviando...";
+
+      const record = {
+        id: Date.now(),
+        name,
+        month,
+        status: "analise",
+        image: receiptBase64
+      };
+
+      const records = getRecords();
+      records.unshift(record);
+      saveRecords(records);
+
+      // Se a URL do Google Apps Script já estiver configurada, envia para a pasta do Drive
+      if (DRIVE_SCRIPT_URL) {
+        try {
+          await fetch(DRIVE_SCRIPT_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              fileName: `${month}_${name.replace(/\s+/g, "_")}.jpg`,
+              imageBase64: receiptBase64
+            })
+          });
+        } catch (err) {
+          console.error(err);
+        }
+      }
+
+      btn.disabled = false;
+      btn.textContent = "Enviar para o Drive";
+      document.getElementById("member-name").value = "";
+      document.getElementById("receipt-preview").style.display = "none";
+      receiptBase64 = "";
+      showToast("Comprovante enviado com sucesso!");
+    }
+
+    function loginAdmin() {
+      const pass = document.getElementById("admin-pass").value;
+      if (pass === ADMIN_PASSWORD) {
+        document.getElementById("admin-login").style.display = "none";
+        document.getElementById("admin-panel").style.display = "block";
+        renderAdminList();
+      } else {
+        showToast("Senha incorreta!");
+      }
+    }
+
+    function renderAdminList() {
+      const container = document.getElementById("admin-list");
+      const records = getRecords();
+      if (records.length === 0) {
+        container.innerHTML = '<p style="font-size:0.85rem; color:#64748b;">Nenhum comprovante enviado ainda.</p>';
+        return;
+      }
+
+      container.innerHTML = records.map((r, i) => {
+        const badgeLabel = r.status === "pago" ? "PAGO" : r.status === "atrasado" ? "ATRASADO" : "EM ANÁLISE";
+        return `
+          <div class="member-item">
+            <div class="member-header">
+              <span class="member-name">${r.name} • ${r.month}</span>
+              <span class="badge ${r.status}">${badgeLabel}</span>
+            </div>
+            <div class="member-actions">
+              <button class="small-btn view" onclick="openModal('${r.image}')">Ver Foto</button>
+              <button class="small-btn pay" onclick="updateStatus(${i}, 'pago')">Pago</button>
+              <button class="small-btn late" onclick="updateStatus(${i}, 'atrasado')">Atrasado</button>
+              <button class="small-btn alert" onclick="sendCaloteiroAlert('${r.name}')">Cobrar!</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function updateStatus(index, status) {
+      const records = getRecords();
+      records[index].status = status;
+      saveRecords(records);
+      renderAdminList();
+      showToast(`Status atualizado para ${status.toUpperCase()}`);
+    }
+
+    function sendCaloteiroAlert(name) {
+      if ("Notification" in window && Notification.permission === "granted") {
+        new Notification("AUXÍLIO BABITONGA", {
+          body: `${name}: PAGUE CALOTEIRO SAFADO`,
+          icon: "babitonga.png"
+        });
+      }
+      showToast(`Alerta enviado para ${name}: PAGUE CALOTEIRO SAFADO`);
+    }
+
+    function openModal(src) {
+      document.getElementById("modal-img").src = src;
+      document.getElementById("img-modal").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("img-modal").classList.remove("open");
+    }
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
+
+    populateMonths();
+  </script>
+</body>
+</html>
