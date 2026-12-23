@@ -357,7 +357,7 @@
           <button class="btn btn-gold" onclick="copyPix()">Copiar Chave Pix</button>
         </div>
         <button class="btn btn-teal" onclick="downloadCalendarReminder()" style="font-size:0.85rem; padding:9px;">
-        Adicionar lembrete no Calendário (5º dia útil)
+        Adicionar lembrete no Calendário (todo dia 5)
         </button>
       </div>
 
@@ -466,31 +466,16 @@
       });
     }
 
-function getNextFifthBusinessDay() {
-  const now = new Date();
-  let year = now.getFullYear();
-  let month = now.getMonth();
+function getDueDateForMonth(year, month) {
+  const date = new Date(year, month, 5, 9, 0, 0); // Dia 5 às 09:00
+  const dayOfWeek = date.getDay(); // 0 = Domingo, 6 = Sábado
 
-  for (let attempt = 0; attempt < 2; attempt++) {
-    let businessDays = 0;
-    for (let day = 1; day <= 15; day++) {
-      const date = new Date(year, month, day, 9, 0, 0);
-      const dayOfWeek = date.getDay(); // 0 = Domingo, 6 = Sábado
-      if (dayOfWeek !== 0 && dayOfWeek !== 6) {
-        businessDays++;
-        if (businessDays === 5) {
-          if (date >= now) return date;
-          break;
-        }
-      }
-    }
-    month++;
-    if (month > 11) {
-      month = 0;
-      year++;
-    }
+  if (dayOfWeek === 6) {
+    date.setDate(4); // Sábado -> volta para sexta (dia 4)
+  } else if (dayOfWeek === 0) {
+    date.setDate(3); // Domingo -> volta para sexta (dia 3)
   }
-  return new Date(year, month, 7, 9, 0, 0);
+  return date;
 }
 
 function formatICSDate(date) {
@@ -507,33 +492,56 @@ function formatICSDate(date) {
 }
 
 function downloadCalendarReminder() {
-  const start = getNextFifthBusinessDay();
-  const end = new Date(start.getTime() + 30 * 60 * 1000); // 30 min de duração
-  const dtStamp = new Date().toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+  const now = new Date();
+  const dtStamp = now.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
   const pixKey = document.getElementById("pix-key").textContent.trim();
 
-  const icsContent = [
+  const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Auxilio Babitonga//Lembrete Mensal//PT",
-    "BEGIN:VEVENT",
-    "UID:auxilio-babitonga-5-dia-util@babitonga.app",
-    `DTSTAMP:${dtStamp}`,
-    `DTSTART:${formatICSDate(start)}`,
-    `DTEND:${formatICSDate(end)}`,
-    "RRULE:FREQ=MONTHLY;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=5",
-    "SUMMARY:Pagar AUXÍLIO BABITONGA",
-    `DESCRIPTION:Hoje é o 5º dia útil! Chave Pix: ${pixKey}`,
-    "BEGIN:VALARM",
-    "TRIGGER:PT0S",
-    "ACTION:DISPLAY",
-    "DESCRIPTION:Lembrete: pagar o Auxílio Babitonga!",
-    "END:VALARM",
-    "END:VEVENT",
-    "END:VCALENDAR"
-  ].join("\r\n");
+    "PRODID:-//Auxilio Babitonga//Lembrete Mensal//PT"
+  ];
 
-  const blob = new Blob([icsContent], { type: "text/calendar;charset=utf-8" });
+  // Gera os eventos exatos para os próximos 24 meses
+  let year = now.getFullYear();
+  let month = now.getMonth();
+  let count = 0;
+
+  while (count < 24) {
+    const start = getDueDateForMonth(year, month);
+
+    if (start >= now) {
+      const end = new Date(start.getTime() + 30 * 60 * 1000);
+      const uidMonth = `${year}${String(month + 1).padStart(2, "0")}`;
+
+      lines.push(
+        "BEGIN:VEVENT",
+        `UID:auxilio-babitonga-dia5-${uidMonth}@babitonga.app`,
+        `DTSTAMP:${dtStamp}`,
+        `DTSTART:${formatICSDate(start)}`,
+        `DTEND:${formatICSDate(end)}`,
+        "SUMMARY:Pagar AUXÍLIO BABITONGA",
+        `DESCRIPTION:Dia de pagamento! Chave Pix: ${pixKey}`,
+        "BEGIN:VALARM",
+        "TRIGGER:PT0S",
+        "ACTION:DISPLAY",
+        "DESCRIPTION:Lembrete: pagar o Auxílio Babitonga!",
+        "END:VALARM",
+        "END:VEVENT"
+      );
+      count++;
+    }
+
+    month++;
+    if (month > 11) {
+      month = 0;
+      year++;
+    }
+  }
+
+  lines.push("END:VCALENDAR");
+
+  const blob = new Blob([lines.join("\r\n")], { type: "text/calendar;charset=utf-8" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
