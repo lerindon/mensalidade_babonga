@@ -64,31 +64,6 @@
       opacity: 0.92;
     }
 
-    .tabs {
-      display: flex;
-      background-color: var(--teal-mid);
-      padding: 6px;
-      gap: 6px;
-    }
-
-    .tab-btn {
-      flex: 1;
-      padding: 10px;
-      border: none;
-      border-radius: 8px;
-      font-weight: 700;
-      font-size: 0.9rem;
-      cursor: pointer;
-      background-color: rgba(255, 255, 255, 0.25);
-      color: var(--white);
-    }
-
-    .tab-btn.active {
-      background-color: var(--white);
-      color: var(--emerald);
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-    }
-
     main {
       flex: 1;
       padding: 18px 16px 36px;
@@ -146,6 +121,7 @@
     }
 
     .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.65; cursor: not-allowed; }
     .btn-gold { background-color: var(--sun-gold); color: var(--white); }
     .btn-emerald { background-color: var(--emerald); color: var(--white); }
     .btn-teal { background-color: var(--teal-deep); color: var(--white); }
@@ -159,8 +135,7 @@
       color: var(--dark-text);
     }
 
-    .form-group input[type="text"],
-    .form-group input[type="password"] {
+    .form-group input[type="text"] {
       width: 100%;
       padding: 11px;
       border: 2px solid var(--sky-blue);
@@ -170,7 +145,6 @@
       background-color: var(--white);
     }
 
-    /* Grade de seleção de múltiplos meses */
     .months-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -226,6 +200,18 @@
       display: none;
     }
 
+    .pdf-preview {
+      display: none;
+      margin-top: 8px;
+      padding: 10px;
+      background-color: #f0f9ff;
+      border: 2px solid var(--sky-blue);
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      word-break: break-word;
+    }
+
     .due-banner {
       background-color: var(--sun-gold);
       color: var(--white);
@@ -236,62 +222,6 @@
       margin-bottom: 14px;
       text-align: center;
     }
-
-    .member-item {
-      background-color: #f8fafc;
-      border: 1px solid var(--sky-blue);
-      border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 10px;
-    }
-
-    .member-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
-
-    .member-name { font-weight: 800; font-size: 0.95rem; }
-    .member-months { font-size: 0.78rem; color: #475569; margin-top: 2px; }
-
-    .badge {
-      font-size: 0.72rem;
-      font-weight: 800;
-      padding: 3px 8px;
-      border-radius: 20px;
-      color: var(--white);
-      white-space: nowrap;
-    }
-
-    .badge.pago { background-color: var(--emerald); }
-    .badge.analise { background-color: var(--teal-mid); }
-    .badge.atrasado { background-color: #e11d48; }
-
-    .member-actions {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-top: 8px;
-    }
-
-    .small-btn {
-      flex: 1;
-      min-width: 75px;
-      padding: 7px 8px;
-      border: none;
-      border-radius: 6px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--white);
-      cursor: pointer;
-    }
-
-    .small-btn.pay { background-color: var(--emerald); }
-    .small-btn.late { background-color: var(--sun-gold); }
-    .small-btn.alert { background-color: #e11d48; }
-    .small-btn.view { background-color: var(--teal-deep); }
 
     .toast {
       position: fixed;
@@ -308,26 +238,8 @@
       z-index: 999;
       text-align: center;
       max-width: 90%;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
     }
-
-    .modal {
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.85);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      flex-direction: column;
-      padding: 20px;
-      z-index: 1000;
-    }
-
-    .modal.open { display: flex; }
-    .modal img { max-width: 100%; max-height: 75vh; border-radius: 10px; }
-    .modal button { margin-top: 14px; width: auto; padding: 10px 24px; }
-
-    #admin-view, #admin-panel { display: none; }
   </style>
 </head>
 <body>
@@ -339,122 +251,89 @@
     </div>
   </header>
 
-  <nav class="tabs">
-    <button class="tab-btn active" id="tab-member" onclick="switchTab('member')">Membro (Pagar)</button>
-    <button class="tab-btn" id="tab-admin" onclick="switchTab('admin')">Responsável</button>
-  </nav>
-
   <main>
-    <section id="member-view">
-      <div class="due-banner">
-        Vencimento todo 5° dia útil ou sexta-feira anterior
+    <div class="due-banner">
+      Vencimento todo dia 10 (ou sexta-feira anterior)
+    </div>
+
+    <div class="card gold-top">
+      <h2>1. Chave Pix</h2>
+      <div class="pix-box">
+        <span class="pix-key-text" id="pix-key">19.811.245/0001-27</span>
+        <button class="btn btn-gold" onclick="copyPix()">Copiar Chave Pix</button>
       </div>
+      <button class="btn btn-teal" onclick="downloadCalendarReminder()" style="font-size:0.85rem; padding:9px;">
+        Adicionar lembrete no Calendário (todo dia 10)
+      </button>
+    </div>
 
-      <div class="card gold-top">
-        <h2>1. Chave Pix</h2>
-        <div class="pix-box">
-          <span class="pix-key-text" id="pix-key">19.811.245/0001-27</span>
-          <button class="btn btn-gold" onclick="copyPix()">Copiar Chave Pix (10 reais)</button>
-        </div>
-        <button class="btn btn-teal" onclick="downloadCalendarReminder()" style="font-size:0.85rem; padding:9px;">
-        Adicionar lembrete no Calendário (todo dia 5)
-        </button>
-      </div>
-
-      <div class="card">
-        <h2>2. Enviar Comprovante</h2>
-        <form onsubmit="submitReceipt(event)">
-          <div class="form-group">
-            <label>Seu nome</label>
-            <input type="text" id="member-name" placeholder="Digite seu nome completo" required />
-          </div>
-
-          <div class="form-group">
-            <label>Meses de referência (pode marcar vários)</label>
-            <div class="months-grid" id="months-grid"></div>
-          </div>
-
-          <div class="form-group">
-            <label>Comprovante</label>
-            <label class="file-btn">
-              Anexar Comprovante
-              <input type="file" accept="image/*" required onchange="previewReceipt(event)" />
-            </label>
-            <img id="receipt-preview" class="preview-img" alt="Prévia do comprovante" />
-          </div>
-
-          <button type="submit" class="btn btn-emerald" id="submit-btn">Enviar pro ADM maravilhoso</button>
-        </form>
-      </div>
-    </section>
-
-    <section id="admin-view">
-      <div class="card gold-top" id="admin-login">
-        <h2>Acesso do Responsável</h2>
+    <div class="card">
+      <h2>2. Enviar Comprovante</h2>
+      <form onsubmit="submitReceipt(event)">
         <div class="form-group">
-          <label>Senha</label>
-          <input type="password" id="admin-pass" placeholder="Digite a senha" />
+          <label>Seu nome</label>
+          <input type="text" id="member-name" placeholder="Digite seu nome igual na planilha" required />
         </div>
-        <button class="btn btn-emerald" onclick="resenha()">Entrar</button>
-      </div>
 
-      <div id="admin-panel">
-        <div class="card">
-          <h2>Comprovantes e Status</h2>
-          <p style="font-size:0.82rem; color:#475569; margin-bottom:12px;">
-            Aprove pagamentos, marque atrasos ou dispare o alerta no celular do membro.
-          </p>
-          <div id="admin-list"></div>
+        <div class="form-group">
+          <label>Meses de referência (pode marcar vários)</label>
+          <div class="months-grid" id="months-grid"></div>
         </div>
-      </div>
-    </section>
+
+        <div class="form-group">
+          <label>Comprovante (PDF ou imagem)</label>
+          <label class="file-btn">
+            Anexar Comprovante
+            <input type="file" id="receipt-file" accept="application/pdf,image/*" required onchange="previewReceipt(event)" />
+          </label>
+          <img id="receipt-preview" class="preview-img" alt="Prévia do comprovante" />
+          <div id="pdf-preview" class="pdf-preview"></div>
+        </div>
+
+        <button type="submit" class="btn btn-emerald" id="submit-btn">Enviar pro ADM maravilhoso</button>
+      </form>
+    </div>
   </main>
 
   <div class="toast" id="toast"></div>
 
-  <div class="modal" id="img-modal" onclick="closeModal()">
-    <img id="modal-img" src="" alt="Comprovante" onclick="event.stopPropagation()" />
-    <button class="btn btn-gold" onclick="closeModal()">Fechar</button>
-  </div>
-
   <script>
-    const DRIVE_SCRIPT_URL = "";
-    const TEMPORARY = "raluquinha";
+    const DRIVE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx-xrz30vQPO06W68mMpEWUj6ikn3FFE1UWZ1879w0mjpScfYdf3F7G6Het_hymdl6b/exec";
+
     let receiptBase64 = "";
+    let receiptMimeType = "";
+    let receiptFileName = "";
+    let isSubmitting = false;
 
     function showToast(msg) {
       const t = document.getElementById("toast");
       t.textContent = msg;
       t.style.display = "block";
-      setTimeout(() => { t.style.display = "none"; }, 3500);
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => { t.style.display = "none"; }, 4000);
     }
 
     function populateMonths() {
       const grid = document.getElementById("months-grid");
+      grid.innerHTML = "";
       const now = new Date();
+
       for (let i = -1; i <= 4; i++) {
         const d = new Date(now.getFullYear(), now.getMonth() + i, 1);
+        const year = d.getFullYear();
+        const month = d.getMonth() + 1;
         const labelRaw = d.toLocaleDateString("pt-BR", { month: "short", year: "numeric" });
         const label = labelRaw.charAt(0).toUpperCase() + labelRaw.slice(1).replace(".", "");
-        const val = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+        const val = `${year}-${String(month).padStart(2, "0")}`;
 
         const chip = document.createElement("label");
         chip.className = "month-chip" + (i === 0 ? " selected" : "");
-        chip.innerHTML = `<input type="checkbox" value="${val}" data-label="${label}" ${i === 0 ? "checked" : ""} /> <span>${label}</span>`;
+        chip.innerHTML = `<input type="checkbox" value="${val}" data-year="${year}" data-month="${month}" data-label="${label}" ${i === 0 ? "checked" : ""} /> <span>${label}</span>`;
         chip.querySelector("input").addEventListener("change", (ev) => {
           chip.classList.toggle("selected", ev.target.checked);
         });
         grid.appendChild(chip);
       }
-    }
-
-    function switchTab(tab) {
-      const isMember = tab === "member";
-      document.getElementById("member-view").style.display = isMember ? "block" : "none";
-      document.getElementById("admin-view").style.display = isMember ? "none" : "block";
-      document.getElementById("tab-member").classList.toggle("active", isMember);
-      document.getElementById("tab-admin").classList.toggle("active", !isMember);
-      if (!isMember) renderAdminList();
     }
 
     function copyPix() {
@@ -466,119 +345,130 @@
       });
     }
 
-function getDueDateForMonth(year, month) {
-  const date = new Date(year, month, 5, 9, 0, 0); // Dia 5 às 09:00
-  const dayOfWeek = date.getDay(); // 0 = Domingo, 6 = Sábado
-
-  if (dayOfWeek === 6) {
-    date.setDate(4); // Sábado -> volta para sexta (dia 4)
-  } else if (dayOfWeek === 0) {
-    date.setDate(3); // Domingo -> volta para sexta (dia 3)
-  }
-  return date;
-}
-
-function formatICSDate(date) {
-  const pad = (n) => String(n).padStart(2, "0");
-  return (
-    date.getFullYear() +
-    pad(date.getMonth() + 1) +
-    pad(date.getDate()) +
-    "T" +
-    pad(date.getHours()) +
-    pad(date.getMinutes()) +
-    pad(date.getSeconds())
-  );
-}
-
-function downloadCalendarReminder() {
-  const now = new Date();
-  const dtStamp = now.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
-  const pixKey = document.getElementById("pix-key").textContent.trim();
-
-  const lines = [
-    "BEGIN:VCALENDAR",
-    "VERSION:2.0",
-    "PRODID:-//Auxilio Babitonga//Lembrete Mensal//PT"
-  ];
-
-  // Gera os eventos exatos para os próximos 24 meses
-  let year = now.getFullYear();
-  let month = now.getMonth();
-  let count = 0;
-
-  while (count < 24) {
-    const start = getDueDateForMonth(year, month);
-
-    if (start >= now) {
-      const end = new Date(start.getTime() + 30 * 60 * 1000);
-      const uidMonth = `${year}${String(month + 1).padStart(2, "0")}`;
-
-      lines.push(
-        "BEGIN:VEVENT",
-        `UID:auxilio-babitonga-dia5-${uidMonth}@babitonga.app`,
-        `DTSTAMP:${dtStamp}`,
-        `DTSTART:${formatICSDate(start)}`,
-        `DTEND:${formatICSDate(end)}`,
-        "SUMMARY:Pagar AUXÍLIO BABITONGA",
-        `DESCRIPTION:Dia de pagamento! Chave Pix: ${pixKey}`,
-        "BEGIN:VALARM",
-        "TRIGGER:PT0S",
-        "ACTION:DISPLAY",
-        "DESCRIPTION:Lembrete: pagar o Auxílio Babitonga!",
-        "END:VALARM",
-        "END:VEVENT"
+    function getDueDateForMonth(year, month) {
+      const date = new Date(year, month, 10, 9, 0, 0); // Dia 10 às 09:00
+      const dayOfWeek = date.getDay(); // 0 = Domingo, 6 = Sábado
+      if (dayOfWeek === 6) {
+        date.setDate(9); // Sábado -> sexta (dia 9)
+      } else if (dayOfWeek === 0) {
+        date.setDate(8); // Domingo -> sexta (dia 8)
+      }
+      return date;
+    }
+ 
+    function formatICSDate(date) {
+      const pad = (n) => String(n).padStart(2, "0");
+      return (
+        date.getFullYear() +
+        pad(date.getMonth() + 1) +
+        pad(date.getDate()) +
+        "T" +
+        pad(date.getHours()) +
+        pad(date.getMinutes()) +
+        pad(date.getSeconds())
       );
-      count++;
     }
 
-    month++;
-    if (month > 11) {
-      month = 0;
-      year++;
+    function downloadCalendarReminder() {
+      const now = new Date();
+      const dtStamp = now.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+      const pixKey = document.getElementById("pix-key").textContent.trim();
+
+      const lines = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Auxilio Babitonga//Lembrete Mensal//PT"
+      ];
+
+      let year = now.getFullYear();
+      let month = now.getMonth();
+      let count = 0;
+
+      while (count < 24) {
+        const start = getDueDateForMonth(year, month);
+        if (start >= now) {
+          const end = new Date(start.getTime() + 30 * 60 * 1000);
+          const uidMonth = `${year}${String(month + 1).padStart(2, "0")}`;
+
+          lines.push(
+            "BEGIN:VEVENT",
+            `UID:auxilio-babitonga-dia10-${uidMonth}@babitonga.app`,
+            `DTSTAMP:${dtStamp}`,
+            `DTSTART:${formatICSDate(start)}`,
+            `DTEND:${formatICSDate(end)}`,
+            "SUMMARY:Pagar AUXÍLIO BABITONGA",
+            `DESCRIPTION:Dia de pagamento! Chave Pix: ${pixKey}`,
+            "BEGIN:VALARM",
+            "TRIGGER:PT0S",
+            "ACTION:DISPLAY",
+            "DESCRIPTION:Lembrete: pagar o Auxílio Babitonga!",
+            "END:VALARM",
+            "END:VEVENT"
+          );
+          count++;
+        }
+
+        month++;
+        if (month > 11) {
+          month = 0;
+          year++;
+        }
+      }
+
+      lines.push("END:VCALENDAR");
+
+      const blob = new Blob([lines.join("\r\n")], { type: "text/calendar;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "lembrete-auxilio-babitonga.ics";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      showToast("Lembrete baixado! Toque no arquivo para salvar no calendário.");
     }
-  }
 
-  lines.push("END:VCALENDAR");
-
-  const blob = new Blob([lines.join("\r\n")], { type: "text/calendar;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = "lembrete-auxilio-babitonga.ics";
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
-
-  showToast("Lembrete baixado! Toque no arquivo para salvar no calendário.");
-}
     function previewReceipt(event) {
       const file = event.target.files[0];
       if (!file) return;
+
+      if (file.size > 12 * 1024 * 1024) {
+        showToast("Arquivo muito grande (máx. 12 MB).");
+        event.target.value = "";
+        return;
+      }
+
+      receiptMimeType = file.type || (file.name.toLowerCase().endsWith(".pdf") ? "application/pdf" : "image/jpeg");
+      receiptFileName = file.name;
+
       const reader = new FileReader();
       reader.onload = (e) => {
         receiptBase64 = e.target.result;
         const img = document.getElementById("receipt-preview");
-        img.src = receiptBase64;
-        img.style.display = "block";
+        const pdfBox = document.getElementById("pdf-preview");
+
+        if (receiptMimeType.startsWith("image/")) {
+          img.src = receiptBase64;
+          img.style.display = "block";
+          pdfBox.style.display = "none";
+        } else {
+          img.style.display = "none";
+          pdfBox.textContent = "PDF selecionado: " + file.name;
+          pdfBox.style.display = "block";
+        }
       };
       reader.readAsDataURL(file);
     }
 
-    function getRecords() {
-      const saved = localStorage.getItem("auxilio_babitonga_records");
-      return saved ? JSON.parse(saved) : [];
-    }
-
-    function saveRecords(list) {
-      localStorage.setItem("auxilio_babitonga_records", JSON.stringify(list));
-    }
-
     async function submitReceipt(e) {
       e.preventDefault();
+      if (isSubmitting) return;
+
       const name = document.getElementById("member-name").value.trim();
       const checked = Array.from(document.querySelectorAll("#months-grid input:checked"));
+
       if (!name || !receiptBase64) {
         showToast("Preencha o nome e anexe o comprovante.");
         return;
@@ -587,118 +477,70 @@ function downloadCalendarReminder() {
         showToast("Selecione pelo menos um mês.");
         return;
       }
-
-      const monthsVal = checked.map(c => c.value);
-      const monthsLabel = checked.map(c => c.dataset.label).join(", ");
-
-      const btn = document.getElementById("submit-btn");
-      btn.disabled = true;
-      btn.textContent = "Enviando...";
-
-      const record = {
-        id: Date.now(),
-        name,
-        months: monthsVal,
-        monthsLabel,
-        status: "analise",
-        image: receiptBase64
-      };
-
-      const records = getRecords();
-      records.unshift(record);
-      saveRecords(records);
-
-      if (DRIVE_SCRIPT_URL) {
-        try {
-          await fetch(DRIVE_SCRIPT_URL, {
-            method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              fileName: `${monthsVal.join("_")}_${name.replace(/\s+/g, "_")}.jpg`,
-              imageBase64: receiptBase64
-            })
-          });
-        } catch (err) {
-          console.error(err);
-        }
-      }
-
-      btn.disabled = false;
-      btn.textContent = "Enviar pro ADM maravilhoso";
-      document.getElementById("member-name").value = "";
-      document.getElementById("receipt-preview").style.display = "none";
-      receiptBase64 = "";
-      showToast("Comprovante enviado pro ADM maravilhoso!");
-    }
-
-    function resenha() {
-      const pass = document.getElementById("admin-pass").value;
-      if (pass === TEMPORARY) {
-        document.getElementById("admin-login").style.display = "none";
-        document.getElementById("admin-panel").style.display = "block";
-        renderAdminList();
-      } else {
-        showToast("Burro");
-      }
-    }
-
-    function renderAdminList() {
-      const container = document.getElementById("admin-list");
-      const records = getRecords();
-      if (records.length === 0) {
-        container.innerHTML = '<p style="font-size:0.85rem; color:#64748b;">Nenhum comprovante enviado ainda.</p>';
+      if (!DRIVE_SCRIPT_URL || DRIVE_SCRIPT_URL.includes("COLE_AQUI")) {
+        showToast("Configure a URL do Apps Script no código.");
         return;
       }
 
-      container.innerHTML = records.map((r, i) => {
-        const badgeLabel = r.status === "pago" ? "PAGO" : r.status === "atrasado" ? "ATRASADO" : "EM ANÁLISE";
-        const monthsText = r.monthsLabel || r.month || "";
-        return `
-          <div class="member-item">
-            <div class="member-header">
-              <div>
-                <div class="member-name">${r.name}</div>
-                <div class="member-months">Meses: ${monthsText}</div>
-              </div>
-              <span class="badge ${r.status}">${badgeLabel}</span>
-            </div>
-            <div class="member-actions">
-              <button class="small-btn view" onclick="openModal('${r.image}')">Ver Foto</button>
-              <button class="small-btn pay" onclick="updateStatus(${i}, 'pago')">Pago</button>
-              <button class="small-btn late" onclick="updateStatus(${i}, 'atrasado')">Atrasado</button>
-              <button class="small-btn alert" onclick="sendCaloteiroAlert('${r.name}')">Cobrar!</button>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
+      const monthsPayload = checked.map((c) => ({
+        value: c.value,
+        year: Number(c.dataset.year),
+        month: Number(c.dataset.month),
+        label: c.dataset.label
+      }));
 
-    function updateStatus(index, status) {
-      const records = getRecords();
-      records[index].status = status;
-      saveRecords(records);
-      renderAdminList();
-      showToast(`Status atualizado para ${status.toUpperCase()}`);
-    }
+      const ext = receiptMimeType === "application/pdf"
+        ? "pdf"
+        : (receiptFileName.split(".").pop() || "jpg").toLowerCase();
 
-    function sendCaloteiroAlert(name) {
-      if ("Notification" in window && Notification.permission === "granted") {
-        new Notification("AUXÍLIO BABITONGA", {
-          body: `${name}: PAGUE CALOTEIRO SAFADO`,
-          icon: "babitonga.png"
+      const safeName = name
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/\s+/g, "_")
+        .replace(/[^a-zA-Z0-9_-]/g, "");
+
+      const finalFileName = `${monthsPayload.map((m) => m.value).join("_")}_${safeName}.${ext}`;
+
+      isSubmitting = true;
+      const btn = document.getElementById("submit-btn");
+      btn.disabled = true;
+      btn.textContent = "Enviando para a planilha...";
+
+      try {
+        const res = await fetch(DRIVE_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            name,
+            months: monthsPayload,
+            fileName: finalFileName,
+            mimeType: receiptMimeType,
+            fileBase64: receiptBase64
+          })
         });
+
+        const result = await res.json();
+        if (!result.ok) {
+          throw new Error(result.error || "Falha ao registrar na planilha.");
+        }
+
+        document.getElementById("member-name").value = "";
+        document.getElementById("receipt-file").value = "";
+        document.getElementById("receipt-preview").style.display = "none";
+        document.getElementById("pdf-preview").style.display = "none";
+        receiptBase64 = "";
+        receiptMimeType = "";
+        receiptFileName = "";
+        populateMonths();
+        showToast("Comprovante enviado e registrado na planilha!");
+      } catch (err) {
+        console.error(err);
+        showToast("Erro ao enviar: " + err.message);
+      } finally {
+        isSubmitting = false;
+        btn.disabled = false;
+        btn.textContent = "Enviar pro ADM maravilhoso";
       }
-      showToast(`Alerta enviado para ${name}: PAGUE CALOTEIRO SAFADO`);
-    }
-
-    function openModal(src) {
-      document.getElementById("modal-img").src = src;
-      document.getElementById("img-modal").classList.add("open");
-    }
-
-    function closeModal() {
-      document.getElementById("img-modal").classList.remove("open");
     }
 
     if ("serviceWorker" in navigator) {
