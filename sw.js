@@ -1,4 +1,4 @@
-const CACHE_NAME = "auxilio-babitonga-v2";
+const CACHE_NAME = "auxilio-babitonga-v3";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./babitonga.png"];
 
 self.addEventListener("install", (event) => {
@@ -18,6 +18,11 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("fetch", (event) => {
+  // Não intercepta envios POST nem requisições para o Google Apps Script
+  if (event.request.method !== "GET" || !event.request.url.startsWith(self.location.origin)) {
+    return;
+  }
+
   event.respondWith(
     fetch(event.request)
       .then((res) => {
